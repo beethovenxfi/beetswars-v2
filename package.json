@@ -55,7 +55,7 @@
     "node": "22.x"
   },
   "overrides": {
-    "postcss": "^8.4.31",
+    "postcss": "^8.5.23",
     "@babel/traverse": "^7.23.2",
     "@babel/core": "^7.29.6",
     "dompurify": "^2.5.4",
