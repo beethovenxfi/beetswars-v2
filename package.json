@@ -58,7 +58,7 @@
     "postcss": "^8.5.23",
     "@babel/traverse": "^7.23.2",
     "@babel/core": "^7.29.6",
-    "dompurify": "^2.5.4",
+    "dompurify": "^3.4.13",
     "form-data": "^3.0.4",
     "sha.js": "^2.4.12",
     "elliptic": "^6.5.7",
