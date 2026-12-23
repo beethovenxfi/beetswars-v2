@@ -107,7 +107,6 @@ export const TopRow = () => {
   const dashboardLink = "/round";
   const cardLink = dashboardLink + "/" + requestedRound + "/cards";
   const tableLink = dashboardLink + "/" + requestedRound + "/table";
-  // const wdafLink = "/snapshotTimes"; // not on Sonic
   const bribersdashLink = "/bribersDashboard";
   const chartLink = "/gaugeVoteHistory";
   const relicsLink = "/relicTools";

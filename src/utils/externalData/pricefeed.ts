@@ -1,7 +1,6 @@
 import type { Tokendata } from "types/bribedata.raw";
 import { getPoolPriceHist, getPoolPriceLive, getTokenPrice, getTokenPriceLive } from "./beetsBack";
 import { getCoingeckoCurrentPrice, getCoingeckoPrice } from "./coingecko";
-// import { getRpcPrice } from "./liveRpcQueries"; // not for Sonic
 import { findTokenEntry, updateTokenPriceCache } from "utils/database/tokens.db";
 
 export async function getPrice(

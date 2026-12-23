@@ -4,7 +4,6 @@ import type { CardData } from "types/card.component";
 import { readOneBribefile } from "utils/database/bribefile.db";
 import { findConfigEntry } from "utils/database/config.db";
 import { readRoundPoolentries } from "utils/database/votablePools.db";
-// import { getTotalFbeets } from "utils/externalData/liveRpcQueries";
 import { getSnapshotVotesPerPool } from "utils/externalData/snapshot"; // getSnapshotProposal
 // import { getRelicLevelInfo } from "utils/externalData/theGraph"; //getBlockByTsGraph
 import { getEmissionForRound } from "./bribeApr.helper";
