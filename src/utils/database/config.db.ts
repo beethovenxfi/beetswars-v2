@@ -17,6 +17,7 @@ export async function setConfigEntry(data: Config): Promise<boolean> {
     const coll = client.db(dbName).collection<Config>("config");
     const { ok } = await coll.findOneAndReplace({ name: data.name }, data, {
       upsert: true,
+      includeResultMetadata: true,
     });
     return !!ok;
   } catch (error) {

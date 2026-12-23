@@ -26,6 +26,7 @@ export async function insertBribeDashboard(payload: BribeData): Promise<BribeDat
       payload,
       {
         upsert: true,
+        includeResultMetadata: true,
         returnDocument: "after",
       }
     );

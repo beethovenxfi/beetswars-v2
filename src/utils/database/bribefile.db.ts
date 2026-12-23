@@ -38,6 +38,7 @@ export async function insertBribefile(
     const coll = client.db(dbName).collection<Bribefile>("bribedata");
     const { value, ok } = await coll.findOneAndReplace({ round: round }, payload, {
       upsert: true,
+      includeResultMetadata: true,
       returnDocument: "after",
     });
     if (!ok || !value) return null;

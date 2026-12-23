@@ -18,6 +18,7 @@ export async function setTokenEntry(data: Tokendata): Promise<boolean> {
     const coll = client.db(dbName).collection<Tokendata>("tokens");
     const { ok } = await coll.findOneAndReplace({ tokenaddress: data.tokenaddress }, data, {
       upsert: true,
+      includeResultMetadata: true,
     });
     return !!ok;
   } catch (error) {
@@ -26,7 +27,11 @@ export async function setTokenEntry(data: Tokendata): Promise<boolean> {
   }
 }
 
-export async function updateTokenPriceCache(address: string, cacheprice: number, cachetimestamp: number): Promise<void> {
+export async function updateTokenPriceCache(
+  address: string,
+  cacheprice: number,
+  cachetimestamp: number
+): Promise<void> {
   const client = await clientPromise;
   const cacheCollection = client.db(dbName).collection<Tokendata>("tokens");
   await cacheCollection.updateOne(
@@ -35,4 +40,3 @@ export async function updateTokenPriceCache(address: string, cacheprice: number,
     { upsert: true }
   );
 }
-
