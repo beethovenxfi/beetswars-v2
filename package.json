@@ -51,7 +51,7 @@
     "zod": "^3.18.0"
   },
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   },
   "overrides": {
     "postcss": "^8.5.23",
