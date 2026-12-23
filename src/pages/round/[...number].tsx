@@ -161,7 +161,7 @@ export default function Round() {
                       <HStack marginTop="auto">
                         <Text>Max single reward:</Text>
                         <Text as="b">
-                          {(bribe.usdPerVp * votingPower).toLocaleString(undefined, {
+                          {(bribe.usdPerVp * (votingPower ?? 0)).toLocaleString(undefined, {
                             style: "currency",
                             currency: "USD",
                           })}
