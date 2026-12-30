@@ -109,8 +109,11 @@ export function ConnectWalletModal({ isOpen, onClose }: modalProps) {
                 <Text fontSize="sm" fontWeight="600" pt={2}>
                   Mobile
                 </Text>
-                {walletButton(WALLETCONNECT_ID, "WalletConnect", () =>
-                  select(WALLETCONNECT_ID, getWalletConnect())
+                {walletButton(
+                  WALLETCONNECT_ID,
+                  "WalletConnect",
+                  () => select(WALLETCONNECT_ID, getWalletConnect()),
+                  "/walletconnect.svg"
                 )}
               </>
             )}
