@@ -109,7 +109,7 @@ const Relics: NextPage = () => {
                   <Box m={4}>
                     <Box mr={5} ml={5}>
                       <Image
-                        objectFit="cover"
+                        style={{ objectFit: "cover" }}
                         src={getImage(relic.amount === "0.0" ? 0 : relic?.level + 1)}
                         alt="reliquary"
                         placeholder="blur"

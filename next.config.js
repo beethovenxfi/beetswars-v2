@@ -11,10 +11,10 @@ const unusedWalletSdks = [
 
 module.exports = {
   reactStrictMode: true,
-  webpack(config) {
-    for (const name of unusedWalletSdks) config.resolve.alias[name] = false;
-    return config;
+  turbopack: {
+    resolveAlias: Object.fromEntries(unusedWalletSdks.map(name => [name, false])),
   },
+  images: { qualities: [75, 90] },
   async headers() {
     return [
       {
