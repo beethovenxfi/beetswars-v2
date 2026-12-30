@@ -14,6 +14,9 @@ module.exports = {
   turbopack: {
     resolveAlias: Object.fromEntries(unusedWalletSdks.map(name => [name, false])),
   },
+  // no generated AGENTS.md on `next dev`
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: { qualities: [75, 90] },
   async headers() {
     return [

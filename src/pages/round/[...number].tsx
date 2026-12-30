@@ -82,7 +82,7 @@ export default function Round() {
       {display === "cards" ? (
         <Wrap justify="center" spacing={10} mt={10}>
           {bribeData?.bribelist?.map(
-            (bribe: BribeOffer, i: number): JSX.Element => (
+            (bribe: BribeOffer, i: number) => (
               <Box
                 key={i}
                 p={5}
