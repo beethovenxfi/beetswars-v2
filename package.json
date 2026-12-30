@@ -9,7 +9,7 @@
     "start": "next start"
   },
   "devDependencies": {
-    "@chakra-ui/react": "^2.4.4",
+    "@chakra-ui/react": "^2.10.10",
     "@emotion/react": "^11.10.5",
     "@emotion/styled": "^11.10.5",
     "@tanstack/react-query": "^5.109.0",
@@ -19,9 +19,9 @@
     "@trpc/react-query": "^11.37.2",
     "@trpc/server": "^11.37.2",
     "@types/node": "^18.0.0",
-    "@types/react": "^18.0.14",
-    "@types/react-dom": "^18.0.5",
-    "@types/swagger-ui-react": "^4.11.0",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/swagger-ui-react": "^5.18.0",
     "@walletconnect/ethereum-provider": "^2.26.2",
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.0.6",
@@ -39,7 +39,7 @@
     "react-dom": "18.2.0",
     "react-icons": "^4.7.1",
     "superjson": "^2.2.7",
-    "swagger-ui-react": "^4.15.5",
+    "swagger-ui-react": "^5.36.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.79.0",
     "viem": "^2.58.16",
@@ -60,7 +60,6 @@
     "lodash": "^4.17.23",
     "js-yaml": "^4.1.1",
     "qs": "^6.14.1",
-    "immutable": "^3.8.3",
     "braces": "^3.0.3",
     "prismjs": "^1.30.0",
     "flatted": "^3.4.2",
@@ -78,5 +77,8 @@
   },
   "dependencies": {
     "@fontsource/inter": "^4.5.15"
+  },
+  "scarfSettings": {
+    "enabled": false
   }
 }

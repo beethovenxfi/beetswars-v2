@@ -134,7 +134,7 @@ export const TopRow = () => {
       bgColor="bg_toprow"
       zIndex="1"
     >
-      <HStack justifyContent="flex-end" flexWrap="wrap">
+      <HStack justifyContent="flex-end" flexWrap="wrap" rowGap={0}>
         <HStack flex="1">
           {session && status === "authenticated" ? (
             <>

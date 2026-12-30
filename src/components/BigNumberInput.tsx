@@ -1,4 +1,4 @@
-import type { FormControlOptions, InputElementProps } from "@chakra-ui/react";
+import type { FormControlOptions, InputProps } from "@chakra-ui/react";
 import { Input } from "@chakra-ui/react";
 import { formatUnits, maxUint256, parseUnits } from "viem";
 import { useState, useCallback, useEffect } from "react";
@@ -9,7 +9,7 @@ export interface BigNumberValuePair {
 }
 
 export interface BigNumberInputProps
-  extends Omit<InputElementProps, "value" | "onChange">,
+  extends Omit<InputProps, "value" | "onChange">,
     FormControlOptions {
   value: bigint | undefined;
   onChange: (value: BigNumberValuePair) => void;
