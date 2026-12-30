@@ -10,6 +10,7 @@ const unusedWalletSdks = [
 ];
 
 module.exports = {
+  reactStrictMode: true,
   webpack(config) {
     for (const name of unusedWalletSdks) config.resolve.alias[name] = false;
     return config;
