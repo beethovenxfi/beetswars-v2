@@ -1,7 +1,7 @@
 import { Center, Avatar, Box, Card, HStack, VStack, Text, Wrap, Heading } from "@chakra-ui/react";
 import { CustomConnectButton } from "components/CustomConnectButton";
 import useReliquary from "hooks/useReliquary";
-import { useAccount } from "wagmi";
+import { useConnection } from "wagmi";
 import type { NextPage } from "next";
 import { TransferTokenModal } from "components/TransferRelicModal";
 import { MergeTokenModal } from "components/MergeRelicModal";
@@ -23,7 +23,7 @@ import fBeetsImage from "assets/images/fBEETS.png";
 import Image from "next/image";
 
 const Relics: NextPage = () => {
-  const account = useAccount();
+  const account = useConnection();
 
   const { relicPositions, isLoadingRelicPositions, selectedRelic, refetchRelicPositions } =
     useReliquary();

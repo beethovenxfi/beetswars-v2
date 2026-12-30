@@ -19,7 +19,7 @@ import {
 import { useSplitRelic } from "hooks/useSplitRelic";
 import { useState, useEffect } from "react";
 import type { ReliquaryFarmPosition } from "services/reliquary";
-import { useAccount } from "wagmi";
+import { useConnection } from "wagmi";
 import { BigNumberInput } from "./BigNumberInput";
 import type { EthAddressType } from "types/ethAdress.raw";
 import { ModalButton } from "components/ModalButton";
@@ -30,7 +30,7 @@ interface modalProps {
 }
 
 export function SplitTokenModal(props: modalProps) {
-  const account = useAccount();
+  const account = useConnection();
   const { relic, refresh } = props;
   const { isOpen, onOpen, onClose } = useDisclosure();
 

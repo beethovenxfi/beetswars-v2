@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAccount } from "wagmi";
+import { useConnection } from "wagmi";
 import { trpc } from "utils/trpc";
 import { useGlobalContext } from "contexts/GlobalContext";
 import type { SpaceStrategy } from "types/snapshot.raw";
@@ -21,7 +21,7 @@ export const useGetVp = () => {
   const snapshot = bribeData?.header.snapshotBlock;
   const st = bribeData?.strategies;
   strategies = st as unknown as SpaceStrategy[];
-  const account = useAccount();
+  const account = useConnection();
   const { data: vp } = useQqueryVp(snapshot, account.address);
 
   return { data: vp, connected: account.isConnected };

@@ -1,65 +1,36 @@
-import type { UseToastOptions } from "@chakra-ui/react";
-import { useToast } from "@chakra-ui/react";
-import ReliquaryAbi from "utils/abi/Reliquary.json";
-import { useContractWrite, usePrepareContractWrite, useWaitForTransaction } from "wagmi";
-import { type EthAddressType, EthAddress } from "types/ethAdress.raw";
+import { RELIC_CONTRACT } from "services/reliquary";
+import { reliquaryAbi } from "utils/abi/reliquary";
+import { sonic } from "wagmi/chains";
+import { useSimulateContract } from "wagmi";
+import { isAddress } from "viem";
+import type { EthAddressType } from "types/ethAdress.raw";
+import { useRelicWrite } from "./useRelicWrite";
 
-// const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
-const RELIC_CONTRACT = "0x973670ce19594f857a7cd85ee834c7a74a941684";
-
-const defaultOptions: Partial<UseToastOptions> = {
-  duration: 5000,
-  isClosable: true,
-  position: "bottom-right",
+const messages = {
+  success: { title: "Split Successful.", description: "Your relic was split successfully" },
+  failure: { title: "Split Failed.", description: "The relic was not split" },
 };
 
-const splitSuccess = (): UseToastOptions => ({
-  title: "Split Successful.",
-  description: "Your relic was split successfully",
-  status: "success",
-  ...defaultOptions,
-});
-
-const splitFailure = (): UseToastOptions => ({
-  title: "Split Failed.",
-  description: "The relic was not split",
-  status: "error",
-  ...defaultOptions,
-});
-
 export function useSplitRelic(toAddress: EthAddressType, relicId: string, amount: bigint) {
-  const toast = useToast();
+  const isValid = isAddress(toAddress, { strict: false }) && Number(relicId) > 0 && amount > 0n;
 
-  const isEnabled = EthAddress.safeParse(toAddress).success && Number(relicId) > 0 && amount > 0n;
-
-  const { config, isError: mayFail } = usePrepareContractWrite({
+  // checks the transaction before the wallet is asked to sign it
+  const { data, isError: mayFail } = useSimulateContract({
     address: RELIC_CONTRACT,
-    abi: ReliquaryAbi,
+    abi: reliquaryAbi,
+    chainId: sonic.id,
     functionName: "split",
-    args: [Number(relicId), amount.toString(), toAddress],
-    enabled: isEnabled,
+    args: isValid ? [BigInt(relicId), amount, toAddress] : undefined,
+    query: { enabled: isValid },
   });
-
-  const { write, isError, data } = useContractWrite({
-    onError: () => toast(splitFailure()),
-    ...config,
-  });
-
-  const { isSuccess, isLoading } = useWaitForTransaction({
-    hash: data?.hash,
-    onSuccess: () => toast(splitSuccess()),
-    onError(e) {
-      console.error(e);
-      toast(splitFailure());
-    },
-  });
+  const { write, isSuccess, isLoading, isError } = useRelicWrite(messages);
 
   return {
-    split: write,
+    split: () => data && write(data.request),
     isSplitting: isLoading,
     isSuccess,
     isError,
     mayFail,
-    isEnabled,
+    isEnabled: isValid && !!data,
   };
 }

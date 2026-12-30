@@ -4,10 +4,8 @@ import type { Session } from "next-auth";
 import { useState } from "react";
 import { trpc } from "../utils/trpc";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { WagmiConfig } from "wagmi";
-import { client, chains } from "utils/wagmiconf";
-import "@rainbow-me/rainbowkit/styles.css";
-import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
+import { WagmiProvider } from "wagmi";
+import { wagmiConfig } from "utils/wagmiconf";
 import { ChakraProvider } from "@chakra-ui/react";
 import { ColorModeScript } from "@chakra-ui/react";
 import theme from "../styles/theme";
@@ -42,20 +40,18 @@ const MyApp = ({
           setVoteActive,
         }}
       >
-        <WagmiConfig client={client}>
-          <RainbowKitProvider chains={chains} modalSize="compact" theme={darkTheme()}>
-            <ChakraProvider theme={theme}>
-              <ColorModeScript initialColorMode={theme.config.initialColorMode} />
-              <Head>
-                <title>Beetswars</title>
-              </Head>
-              <TopRow />
-              <Header />
-              <Component {...pageProps} />
-              <Footer />
-            </ChakraProvider>
-          </RainbowKitProvider>
-        </WagmiConfig>
+        <WagmiProvider config={wagmiConfig} reconnectOnMount={false}>
+          <ChakraProvider theme={theme}>
+            <ColorModeScript initialColorMode={theme.config.initialColorMode} />
+            <Head>
+              <title>Beetswars</title>
+            </Head>
+            <TopRow />
+            <Header />
+            <Component {...pageProps} />
+            <Footer />
+          </ChakraProvider>
+        </WagmiProvider>
         <ReactQueryDevtools />
       </MyGlobalContext.Provider>
     </SessionProvider>
