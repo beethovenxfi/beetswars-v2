@@ -46,6 +46,7 @@
     "superjson": "^2.2.7",
     "swagger-ui-react": "^4.15.5",
     "typescript": "^5.9.3",
+    "viem": "^2.58.16",
     "wagmi": "^0.12.18",
     "zod": "^4.6.7"
   },

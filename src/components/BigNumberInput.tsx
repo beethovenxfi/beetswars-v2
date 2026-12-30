@@ -1,28 +1,28 @@
 import type { FormControlOptions, InputElementProps } from "@chakra-ui/react";
 import { Input } from "@chakra-ui/react";
-import { utils, BigNumber, constants } from "ethers";
+import { formatUnits, maxUint256, parseUnits } from "viem";
 import { useState, useCallback, useEffect } from "react";
 
 export interface BigNumberValuePair {
   value: string;
-  bigNumberValue?: BigNumber;
+  bigNumberValue?: bigint;
 }
 
 export interface BigNumberInputProps
   extends Omit<InputElementProps, "value" | "onChange">,
     FormControlOptions {
-  value: BigNumber | undefined;
+  value: bigint | undefined;
   onChange: (value: BigNumberValuePair) => void;
   decimalPlaces?: number;
   min?: string;
   max?: string;
 }
 /**
- * This component will add a chakra Input component that accepts and sets a BigNumber
+ * This component will add a chakra Input component that accepts and sets a bigint
  *
- * @param value input value to the control as a BigNumber. If undefined is set then the component will be blank.
- * @param onChange event is raised whenever the component changes. Sends back a value / BigNumber pair. The value sent back is a string representation of the BigNumber as a decimal number.
- * @param decimalPlaces number of decimal places to be used to parse the value to set the BigNumber
+ * @param value input value to the control as a bigint. If undefined is set then the component will be blank.
+ * @param onChange event is raised whenever the component changes. Sends back a value / bigint pair. The value sent back is a string representation of the bigint as a decimal number.
+ * @param decimalPlaces number of decimal places to be used to parse the value to set the bigint
  * @param min Setting a minimum value will reset the Input value to min when the component's focus is lost. Can set decimal number for minimum, but must respect the decimalPlaces value.
  * @param max Setting this will cause the value of the Input control to be reset to the maximum when a number larger than it is inputted.
  * @parma ...rest component accepts all properties for Input and FormControl
@@ -45,11 +45,8 @@ export function BigNumberInput({
     }
     return input;
   };
-  const initialValue = value
-    ? !value.isZero()
-      ? removeTrailingZeros(utils.formatUnits(value, decimalPlaces))
-      : "0"
-    : "";
+  const initialValue =
+    value !== undefined ? removeTrailingZeros(formatUnits(value, decimalPlaces)) : "";
 
   const [inputValue, setInputValue] = useState<string>(initialValue);
 
@@ -88,7 +85,7 @@ export function BigNumberInput({
       if (stringValue === "" || stringValue === undefined) {
         onChange({
           value: stringValue,
-          bigNumberValue: BigNumber.from(0),
+          bigNumberValue: 0n,
         });
         setInputValue("");
         return;
@@ -105,12 +102,12 @@ export function BigNumberInput({
       }
 
       let newValue = truncateDecimalPlaces(stringValue);
-      let bigNumberValue = utils.parseUnits(removeOnlyDecimalPoint(newValue), decimalPlaces);
+      let bigNumberValue = parseUnits(removeOnlyDecimalPoint(newValue), decimalPlaces);
 
       //set value to max if greater than max
-      const maxBigNumber = max ? utils.parseUnits(max, decimalPlaces) : constants.MaxUint256;
-      if (bigNumberValue.gt(maxBigNumber)) {
-        newValue = utils.formatUnits(maxBigNumber, decimalPlaces);
+      const maxBigNumber = max ? parseUnits(max, decimalPlaces) : maxUint256;
+      if (bigNumberValue > maxBigNumber) {
+        newValue = formatUnits(maxBigNumber, decimalPlaces);
         bigNumberValue = maxBigNumber;
       }
 
@@ -140,15 +137,15 @@ export function BigNumberInput({
         const eventValue = event.target.value;
         const hasValidValue = eventValue && eventValue !== ".";
         const bigNumberValue = hasValidValue
-          ? utils.parseUnits(eventValue, decimalPlaces)
-          : BigNumber.from("0");
+          ? parseUnits(eventValue, decimalPlaces)
+          : 0n;
         const minBigNumber = hasValidValue
-          ? utils.parseUnits(min, decimalPlaces)
-          : BigNumber.from("0");
-        if (bigNumberValue.lte(minBigNumber)) {
+          ? parseUnits(min, decimalPlaces)
+          : 0n;
+        if (bigNumberValue <= minBigNumber) {
           onChange({
             value: min,
-            bigNumberValue: BigNumber.from(minBigNumber),
+            bigNumberValue: minBigNumber,
           });
           setInputValue(min);
         }

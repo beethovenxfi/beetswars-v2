@@ -2,7 +2,6 @@ import type { UseToastOptions } from "@chakra-ui/react";
 import { useToast } from "@chakra-ui/react";
 import ReliquaryAbi from "utils/abi/Reliquary.json";
 import { useContractWrite, usePrepareContractWrite, useWaitForTransaction } from "wagmi";
-import type { BigNumber } from "ethers";
 
 // const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
 const RELIC_CONTRACT = "0x973670ce19594f857a7cd85ee834c7a74a941684";
@@ -27,10 +26,10 @@ const shiftFailure = (): UseToastOptions => ({
   ...defaultOptions,
 });
 
-export function useShiftRelic(fromId: string, toId: string, amount: BigNumber) {
+export function useShiftRelic(fromId: string, toId: string, amount: bigint) {
   const toast = useToast();
 
-  const isEnabled = !!Number(fromId) && !!Number(toId) && amount.gt(0);
+  const isEnabled = !!Number(fromId) && !!Number(toId) && amount > 0n;
 
   console.log([Number(fromId), Number(toId)], amount);
 
@@ -38,7 +37,7 @@ export function useShiftRelic(fromId: string, toId: string, amount: BigNumber) {
     address: RELIC_CONTRACT,
     abi: ReliquaryAbi,
     functionName: "shift",
-    args: [Number(fromId), Number(toId), amount],
+    args: [Number(fromId), Number(toId), amount.toString()],
     enabled: isEnabled,
   });
 

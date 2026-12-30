@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { type ReliquaryFarmPosition, reliquaryService } from "services/reliquary";
-import { useAccount, useProvider } from "wagmi";
+import { createPublicClient, http } from "viem";
+import { sonic } from "viem/chains";
+import { getAllPositions } from "services/reliquary";
+import { useAccount } from "wagmi";
+
+const client = createPublicClient({ chain: sonic, transport: http() });
 
 export default function useReliquary() {
   const account = useAccount();
-  const provider = useProvider();
   const [selectedRelicId, setSelectedRelicId] = useState<string | undefined>(undefined);
 
   const {
@@ -15,10 +18,8 @@ export default function useReliquary() {
   } = useQuery({
     queryKey: ["reliquaryAllPositions", account.address],
     queryFn: async () => {
-      const positions: ReliquaryFarmPosition[] = await reliquaryService.getAllPositions({
-        userAddress: account.address || "",
-        provider,
-      });
+      if (!account.address) return [];
+      const positions = await getAllPositions(client, account.address);
 
       if (positions.length > 0 && selectedRelicId === undefined) {
         setSelectedRelicId(positions[0]?.relicId);
@@ -40,7 +41,6 @@ export default function useReliquary() {
   return {
     relicPositions,
     isLoadingRelicPositions,
-    reliquaryService,
     selectedRelicId: selectedRelicId,
     selectedRelic: selectedRelic || null,
     refetchRelicPositions,
