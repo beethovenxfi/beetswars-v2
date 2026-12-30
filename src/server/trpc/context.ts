@@ -23,8 +23,7 @@ type CreateContextOptions = Record<string, never>;
  **/
 export const createContext = async (opts: CreateNextContextOptions) => {
   const session = await getServerSession(opts.req, opts.res, authOptions);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  return session!;
+  return { session };
 };
 
 export type Context = Awaited<ReturnType<typeof createContext>>;
