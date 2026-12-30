@@ -1,7 +1,6 @@
 import {
   Button,
   Icon,
-  Link,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -9,6 +8,7 @@ import {
   ModalHeader,
   ModalOverlay,
   Text,
+  useColorModeValue,
   VStack,
 } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
@@ -26,6 +26,16 @@ export function AccountModal({ isOpen, onClose }: modalProps) {
   const { address, chain, connector } = useConnection();
   const { mutate: disconnect } = useDisconnect();
   const { mutate: switchChain, isPending, isError } = useSwitchChain();
+  const rowStyle = {
+    h: "auto",
+    py: 3,
+    px: 3,
+    fontWeight: "normal",
+    whiteSpace: "normal",
+    wordBreak: "break-all",
+    bg: useColorModeValue("blackAlpha.50", "whiteAlpha.100"),
+    _hover: { bg: useColorModeValue("blackAlpha.200", "whiteAlpha.300") },
+  } as const;
   const [hasCopied, setHasCopied] = useState(false);
 
   useEffect(() => {
@@ -69,13 +79,7 @@ export function AccountModal({ isOpen, onClose }: modalProps) {
               </>
             )}
             <Button
-              variant="ghost"
-              h="auto"
-              py={3}
-              px={2}
-              fontWeight="normal"
-              whiteSpace="normal"
-              wordBreak="break-all"
+              {...rowStyle}
               title="Copy address"
               aria-label={`Copy address ${address}`}
               rightIcon={<Icon as={hasCopied ? FiCheck : FiCopy} boxSize={5} />}
@@ -83,19 +87,21 @@ export function AccountModal({ isOpen, onClose }: modalProps) {
             >
               {address}
             </Button>
-            <Link
+            <Button
+              {...rowStyle}
+              as="a"
               href={`${sonic.blockExplorers.default.url}/address/${address}`}
-              isExternal
-              fontSize="sm"
-              textAlign="center"
+              target="_blank"
+              rel="noopener noreferrer"
+              rightIcon={<Icon as={FiExternalLink} boxSize={5} />}
             >
-              View on SonicScan <Icon as={FiExternalLink} ml={1} verticalAlign="text-bottom" />
-            </Link>
+              View on SonicScan
+            </Button>
             <Button
               colorScheme="red"
               variant="outline"
               alignSelf="center"
-              leftIcon={<Icon as={FiLogOut} />}
+              rightIcon={<Icon as={FiLogOut} />}
               onClick={() => {
                 disconnect();
                 onClose();
