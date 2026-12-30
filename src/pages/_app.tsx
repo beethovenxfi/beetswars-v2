@@ -3,7 +3,6 @@ import type { Session } from "next-auth";
 // import type { AppType } from "next/app";
 import { useState } from "react";
 import { trpc } from "../utils/trpc";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { WagmiConfig } from "wagmi";
 import { client, chains } from "utils/wagmiconf";
@@ -22,8 +21,6 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/800.css";
 import Head from "next/head";
-
-const queryClient = new QueryClient();
 
 const MyApp = ({
   Component,
@@ -45,26 +42,25 @@ const MyApp = ({
           setVoteActive,
         }}
       >
-        <QueryClientProvider client={queryClient}>
-          <WagmiConfig client={client}>
-            <RainbowKitProvider chains={chains} modalSize="compact" theme={darkTheme()}>
-              <ChakraProvider theme={theme}>
-                <ColorModeScript initialColorMode={theme.config.initialColorMode} />
-                <Head>
-                  <title>Beetswars</title>
-                </Head>
-                <TopRow />
-                <Header />
-                <Component {...pageProps} />
-                <Footer />
-              </ChakraProvider>
-            </RainbowKitProvider>
-          </WagmiConfig>
-          <ReactQueryDevtools />
-        </QueryClientProvider>
+        <WagmiConfig client={client}>
+          <RainbowKitProvider chains={chains} modalSize="compact" theme={darkTheme()}>
+            <ChakraProvider theme={theme}>
+              <ColorModeScript initialColorMode={theme.config.initialColorMode} />
+              <Head>
+                <title>Beetswars</title>
+              </Head>
+              <TopRow />
+              <Header />
+              <Component {...pageProps} />
+              <Footer />
+            </ChakraProvider>
+          </RainbowKitProvider>
+        </WagmiConfig>
+        <ReactQueryDevtools />
       </MyGlobalContext.Provider>
     </SessionProvider>
   );
 };
 
+// withTRPC provides the QueryClient for the whole app (also for useQueryClient)
 export default trpc.withTRPC(MyApp);

@@ -141,7 +141,7 @@ const BribeForm: NextPage = () => {
   };
 
   if (session && status === "authenticated") {
-    if (bribedataQuery.isLoading)
+    if (bribedataQuery.isPending)
       return (
         <>
           <AdminNav />
@@ -221,7 +221,7 @@ const BribeForm: NextPage = () => {
                           colorScheme="red"
                           onClick={handleDeleteRound}
                           ml={3}
-                          isLoading={removeBribefile.isLoading}
+                          isLoading={removeBribefile.isPending}
                         >
                           Delete
                         </Button>

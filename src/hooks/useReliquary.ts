@@ -10,11 +10,11 @@ export default function useReliquary() {
 
   const {
     data: relicPositionsUnsorted = [],
-    isLoading: isLoadingRelicPositions,
+    isPending: isLoadingRelicPositions,
     refetch: refetchRelicPositions,
-  } = useQuery(
-    ["reliquaryAllPositions", account.address],
-    async () => {
+  } = useQuery({
+    queryKey: ["reliquaryAllPositions", account.address],
+    queryFn: async () => {
       const positions: ReliquaryFarmPosition[] = await reliquaryService.getAllPositions({
         userAddress: account.address || "",
         provider,
@@ -26,10 +26,8 @@ export default function useReliquary() {
 
       return positions;
     },
-    {
-      enabled: !!account.address,
-    }
-  );
+    enabled: !!account.address,
+  });
 
   const relicPositions = relicPositionsUnsorted.sort(
     (a, b) => parseInt(a.relicId) - parseInt(b.relicId)

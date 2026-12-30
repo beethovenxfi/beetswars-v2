@@ -12,7 +12,7 @@ const RefetchOptions = {
   refetchIntervalInBackground: false,
   refetchInterval: 0,
   staleTime: Infinity,
-  cacheTime: Infinity,
+  gcTime: Infinity,
 };
 
 const emptyEcharts: Echarts = {

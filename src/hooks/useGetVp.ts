@@ -34,7 +34,7 @@ const useQqueryVp = (snapshot: number | undefined, address: string | undefined) 
     refetchInterval: 0,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
-    cacheTime: Infinity,
+    gcTime: Infinity,
     staleTime: Infinity,
   });
 

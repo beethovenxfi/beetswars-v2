@@ -45,7 +45,7 @@ export default function Round() {
       refetchIntervalInBackground: false,
       refetchInterval: voteStateActive ? 60000 : 0,
       staleTime: voteStateActive ? 30000 : Infinity,
-      cacheTime: voteStateActive ? 120000 : Infinity,
+      gcTime: voteStateActive ? 120000 : Infinity,
       enabled: requestedRound !== undefined,
     }
   ).data?.bribefile;
