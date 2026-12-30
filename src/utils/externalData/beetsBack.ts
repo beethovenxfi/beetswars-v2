@@ -1,5 +1,10 @@
 import { request, gql } from "graphql-request";
 
+/*
+DISABLED 2026-12-30: the Beets backend no longer offers tokenGetHistoricalPrices.
+Kept until the Beets team answers whether there is a new source for historic prices.
+If so, re-enable it as another source in getPrice() (pricefeed.ts).
+
 // get historic price for single token
 export async function getTokenPrice(timestamp: number, address: string): Promise<number> {
   type PriceEntry = { price: number; timestamp: string };
@@ -44,6 +49,7 @@ export async function getTokenPrice(timestamp: number, address: string): Promise
     return 0;
   }
 }
+*/
 
 // get historic price for BPT pool
 export async function getPoolPriceHist(timestamp: number, address: string): Promise<number> {

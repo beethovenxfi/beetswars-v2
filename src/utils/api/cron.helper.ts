@@ -43,11 +43,14 @@ export async function getData(round: number) {
   );
 
   // calculate prices
+  // lastprice is only stored after vote end and never overwritten
+  const voteClosed = end <= Math.floor(Date.now() / 1000);
   const priceBeets = await getPrice(
     true,
     {
       token: "BEETS", tokenaddress: '0x2d0e0814e62d80056181f5cd932274405966e4f0', coingeckoid: "beets",
-      tokenId: 0
+      tokenId: 0,
+      lastprice: bribefile.tokendata.find(x => x.token === "BEETS")?.lastprice,
     },
     end
   ).catch(err => { console.error("cron: failed to fetch BEETS price", err); return 0; });
@@ -72,7 +75,7 @@ export async function getData(round: number) {
   if (fbeetsLocked && totalVotes) pricePerVp = (priceFbeets * fbeetsLocked) / totalVotes;
 
   // store to lastprice
-  if (priceBeets > 0) {
+  if (voteClosed && priceBeets > 0) {
     const newTokenData = bribefile.tokendata.find(x => x.token === "BEETS");
     if (newTokenData && !newTokenData.lastprice) {
       newTokenData.lastprice = priceBeets;
@@ -109,7 +112,7 @@ export async function getData(round: number) {
               console.error(`cron: failed to fetch price for ${reward.token}`, err);
               return rewardtoken.lastprice ?? 0;
             });
-            if (price > 0 && !rewardtoken.lastprice) {
+            if (voteClosed && price > 0 && !rewardtoken.lastprice) {
               // store to lastprice
               rewardtoken.lastprice = price;
               await editToken(rewardtoken, round);
