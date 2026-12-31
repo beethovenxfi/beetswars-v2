@@ -3,7 +3,7 @@ export interface SingleOffer {
   rewardAmount: number;
   percent: number;
   votes: number;
-  usdPerVp: number;
+  rewardUsd: number; // like rewardAmount, but not rounded
   label: string;
   underminimum: boolean;
   hadExternalBribe: boolean | null;

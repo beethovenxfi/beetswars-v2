@@ -1,50 +1,5 @@
 import { request, gql } from "graphql-request";
 
-// get historic price for single token
-export async function getTokenPrice(timestamp: number, address: string): Promise<number> {
-  type PriceEntry = { price: number; timestamp: string };
-  type HistoricalPrice = { address: string; prices: PriceEntry[] };
-  const queryUrl = "https://backend-v3.beets-ftm-node.com/graphql";
-  const query = gql`
-    query Chartdata {
-      tokenGetHistoricalPrices(
-        addresses: ["${address.toLowerCase()}"]
-        range: THIRTY_DAY
-        chain: SONIC
-      ) {
-        address
-        prices {
-          price
-          timestamp
-        }
-      }
-    }
-  `;
-  try {
-    const { tokenGetHistoricalPrices } = (await request(queryUrl, query)) as {
-      tokenGetHistoricalPrices: HistoricalPrice[];
-    };
-    const tokenData = tokenGetHistoricalPrices.find(
-      t => t.address.toLowerCase() === address.toLowerCase()
-    );
-    if (!tokenData?.prices.length) return 0;
-    const result = tokenData.prices.reduce(
-      (max, current) => {
-        const currentTs = Number(current.timestamp);
-        if (currentTs <= timestamp && currentTs > Number(max.timestamp)) {
-          return current;
-        }
-        return max;
-      },
-      { price: 0, timestamp: "0" }
-    );
-    return +result.price;
-  } catch (error) {
-    console.error("Beetswars backend: ", error);
-    return 0;
-  }
-}
-
 // get historic price for BPT pool
 export async function getPoolPriceHist(timestamp: number, address: string): Promise<number> {
   type PoolChartdata = { sharePrice: string; timestamp: number };

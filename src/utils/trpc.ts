@@ -14,7 +14,6 @@ const getBaseUrl = () => {
 export const trpc = createTRPCNext<AppRouter>({
   config() {
     return {
-      transformer: superjson,
       links: [
         loggerLink({
           enabled: opts =>
@@ -23,6 +22,7 @@ export const trpc = createTRPCNext<AppRouter>({
         }),
         httpBatchLink({
           url: `${getBaseUrl()}/api/trpc`,
+          transformer: superjson,
         }),
       ],
       //      queryClientConfig: { defaultOptions: { queries: { refetchInterval: 10000 } } },
@@ -39,6 +39,7 @@ export const trpc = createTRPCNext<AppRouter>({
     };
   },
   ssr: false,
+  transformer: superjson,
 });
 
 /**

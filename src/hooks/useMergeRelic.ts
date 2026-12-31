@@ -1,64 +1,34 @@
-import type { UseToastOptions } from "@chakra-ui/react";
-import { useToast } from "@chakra-ui/react";
-import ReliquaryAbi from "utils/abi/Reliquary.json";
-import { useContractWrite, usePrepareContractWrite, useWaitForTransaction } from "wagmi";
+import { RELIC_CONTRACT } from "services/reliquary";
+import { reliquaryAbi } from "utils/abi/reliquary";
+import { sonic } from "wagmi/chains";
+import { useSimulateContract } from "wagmi";
+import { useRelicWrite } from "./useRelicWrite";
 
-// const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
-const RELIC_CONTRACT = "0x973670ce19594f857a7cd85ee834c7a74a941684";
-
-const defaultOptions: Partial<UseToastOptions> = {
-  duration: 5000,
-  isClosable: true,
-  position: "bottom-right",
+const messages = {
+  success: { title: "Merge Successful.", description: "Your relic was merged successfully" },
+  failure: { title: "Merge Failed.", description: "The relic was not merged" },
 };
 
-const mergeSuccess = (): UseToastOptions => ({
-  title: "Merge Successful.",
-  description: "Your relic was merged successfully",
-  status: "success",
-  ...defaultOptions,
-});
-
-const mergeFailure = (): UseToastOptions => ({
-  title: "Merge Failed.",
-  description: "The relic was not merged",
-  status: "error",
-  ...defaultOptions,
-});
-
 export function useMergeRelic(fromId: string, toId: string) {
-  const toast = useToast();
+  const isValid = !!Number(fromId) && !!Number(toId);
 
-  const isEnabled = !!Number(fromId) && !!Number(toId);
-
-  const { config, isError: mayFail } = usePrepareContractWrite({
+  // checks the transaction before the wallet is asked to sign it
+  const { data, isError: mayFail } = useSimulateContract({
     address: RELIC_CONTRACT,
-    abi: ReliquaryAbi,
+    abi: reliquaryAbi,
+    chainId: sonic.id,
     functionName: "merge",
-    args: [Number(fromId), Number(toId)],
-    enabled: isEnabled,
+    args: isValid ? [BigInt(fromId), BigInt(toId)] : undefined,
+    query: { enabled: isValid },
   });
-
-  const { write, isError, data } = useContractWrite({
-    onError: () => toast(mergeFailure()),
-    ...config,
-  });
-
-  const { isSuccess, isLoading } = useWaitForTransaction({
-    hash: data?.hash,
-    onSuccess: () => toast(mergeSuccess()),
-    onError(e) {
-      console.error(e);
-      toast(mergeFailure());
-    },
-  });
+  const { write, isSuccess, isLoading, isError } = useRelicWrite(messages);
 
   return {
-    merge: write,
+    merge: () => data && write(data.request),
     isMerging: isLoading,
     isSuccess,
     isError,
     mayFail,
-    isEnabled,
+    isEnabled: isValid && !!data,
   };
 }

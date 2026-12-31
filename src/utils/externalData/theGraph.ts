@@ -1,6 +1,5 @@
 import { request, gql } from "graphql-request";
 import type { /* RelicCount, */ RelicList } from "types/theGraph.raw"; // RelicPoolLevels
-// import { getBlockByTsRPC } from "./liveRpcQueries";
 
 // const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
 
@@ -68,10 +67,12 @@ export async function getRelicsFbeetsLocked(
   block: number,
   voterAdresses?: string[]
 ): Promise<number> {
-  // Sonic maBEETS subgraph (replaces old Fantom deployment QmUM8aU6H3g...)
-  // Docs: https://docs.beets.fi/technicals/subgraphs
+  // Sonic maBEETS subgraph, production endpoint on The Graph gateway
+  // Docs: https://docs.beets.fi/technicals/subgraphs (Ormi Labs endpoint dead since 2026-12)
   const queryUrl =
-    "https://api.subgraph.ormilabs.com/api/public/717cf785-de57-4761-94dd-9ac51b019902/subgraphs/mabeets-sonic/latest/gn";
+    "https://gateway.thegraph.com/api/" +
+    apikey +
+    "/subgraphs/id/843dz5s6wGZDY19CRpMMgzqtHiQZdwzZcCN7bkCHwpLn";
   try {
     let allResults: RelicList[] = [];
     const first = 1000;

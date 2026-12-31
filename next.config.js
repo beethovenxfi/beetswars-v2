@@ -1,5 +1,23 @@
 // next.config.js
+
+// Wallet SDKs that wagmi/connectors references but this app does not use (see utils/wagmiconf.ts)
+const unusedWalletSdks = [
+  "@wagmi/core/tempo",
+  "@coinbase/wallet-sdk",
+  "@metamask/connect-evm",
+  "@safe-global/safe-apps-provider",
+  "@safe-global/safe-apps-sdk",
+];
+
 module.exports = {
+  reactStrictMode: true,
+  turbopack: {
+    resolveAlias: Object.fromEntries(unusedWalletSdks.map(name => [name, false])),
+  },
+  // no generated AGENTS.md on `next dev`
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  images: { qualities: [75, 90] },
   async headers() {
     return [
       {

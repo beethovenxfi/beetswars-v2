@@ -48,6 +48,7 @@ export async function insertPoolentries(payload: VotablePool[]): Promise<Votable
         pool,
         {
           upsert: true,
+          includeResultMetadata: true,
           returnDocument: "after",
         }
       );

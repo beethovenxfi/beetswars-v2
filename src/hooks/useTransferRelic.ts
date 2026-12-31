@@ -1,71 +1,37 @@
-import type { UseToastOptions } from "@chakra-ui/react";
-import { useToast } from "@chakra-ui/react";
-import ReliquaryAbi from "utils/abi/Reliquary.json";
-import {
-  useAccount,
-  useContractWrite,
-  usePrepareContractWrite,
-  useWaitForTransaction,
-} from "wagmi";
-import { type EthAddressType, EthAddress } from "types/ethAdress.raw";
+import { RELIC_CONTRACT } from "services/reliquary";
+import { reliquaryAbi } from "utils/abi/reliquary";
+import { sonic } from "wagmi/chains";
+import { useConnection, useSimulateContract } from "wagmi";
+import { isAddress } from "viem";
+import type { EthAddressType } from "types/ethAdress.raw";
+import { useRelicWrite } from "./useRelicWrite";
 
-// const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
-const RELIC_CONTRACT = "0x973670ce19594f857a7cd85ee834c7a74a941684";
-
-const defaultOptions: Partial<UseToastOptions> = {
-  duration: 5000,
-  isClosable: true,
-  position: "bottom-right",
+const messages = {
+  success: { title: "Transfer Successful.", description: "Your relic was transfered successfully" },
+  failure: { title: "Transfer Failed.", description: "The relic was not transfered" },
 };
 
-const transferSuccess = (): UseToastOptions => ({
-  title: "Transfer Successful.",
-  description: "Your relic was transfered successfully",
-  status: "success",
-  ...defaultOptions,
-});
-
-const transferFailure = (): UseToastOptions => ({
-  title: "Transfer Failed.",
-  description: "The relic was not transfered",
-  status: "error",
-  ...defaultOptions,
-});
-
 export function useTransferRelic(toAddress: EthAddressType, relicId: string) {
-  const toast = useToast();
-  const account = useAccount();
+  const { address } = useConnection();
+  const isValid = !!address && Number(relicId) > 0 && isAddress(toAddress, { strict: false });
 
-  const isEnabled = Number(relicId) > 0 && EthAddress.safeParse(toAddress).success;
-
-  const { config, isError: mayFail } = usePrepareContractWrite({
+  // checks the transaction before the wallet is asked to sign it
+  const { data, isError: mayFail } = useSimulateContract({
     address: RELIC_CONTRACT,
-    abi: ReliquaryAbi,
+    abi: reliquaryAbi,
+    chainId: sonic.id,
     functionName: "safeTransferFrom",
-    args: [account.address, toAddress, Number(relicId)],
-    enabled: isEnabled,
+    args: isValid ? [address, toAddress, BigInt(relicId)] : undefined,
+    query: { enabled: isValid },
   });
-
-  const { write, isError, data } = useContractWrite({
-    onError: () => toast(transferFailure()),
-    ...config,
-  });
-
-  const { isSuccess, isLoading } = useWaitForTransaction({
-    hash: data?.hash,
-    onSuccess: () => toast(transferSuccess()),
-    onError(e) {
-      console.error(e);
-      toast(transferFailure());
-    },
-  });
+  const { write, isSuccess, isLoading, isError } = useRelicWrite(messages);
 
   return {
-    transfer: write,
+    transfer: () => data && write(data.request),
     isTransfering: isLoading,
     isSuccess,
     isError,
     mayFail,
-    isEnabled,
+    isEnabled: isValid && !!data,
   };
 }

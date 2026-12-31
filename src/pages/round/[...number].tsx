@@ -24,10 +24,12 @@ import { ImArrowUpRight2 as ArrowIcon } from "react-icons/im";
 import { GoQuestion as QuestionIcon } from "react-icons/go";
 import type { BribeOffer } from "types/bribelist.trpc";
 import { useGetVp } from "hooks/useGetVp";
+import { useOwnVotes } from "hooks/useOwnVotes";
 import { useVoteState } from "hooks/useVoteState";
 import { useRoundList } from "hooks/useRoundList";
 import { Summary } from "components/Summary";
 import { OfferTable } from "components/TableView";
+import { maxSingleReward } from "utils/maxSingleReward";
 
 export default function Round() {
   const bgCard = useColorModeValue("#D5E0EC", "#1C2635");
@@ -45,10 +47,11 @@ export default function Round() {
       refetchIntervalInBackground: false,
       refetchInterval: voteStateActive ? 60000 : 0,
       staleTime: voteStateActive ? 30000 : Infinity,
-      cacheTime: voteStateActive ? 120000 : Infinity,
+      gcTime: voteStateActive ? 120000 : Infinity,
       enabled: requestedRound !== undefined,
     }
   ).data?.bribefile;
+  const ownVotes = useOwnVotes(bribeData?.header.proposal, !!voteStateActive);
 
   // const snapshotLink = "https://snapshot.org/#/beets.eth/proposal/" + bribeData?.header.proposal;
   const snapshotLink = "https://snapshot.org/#/s:beets-gauges.eth/proposal/" + bribeData?.header.proposal;
@@ -82,7 +85,7 @@ export default function Round() {
       {display === "cards" ? (
         <Wrap justify="center" spacing={10} mt={10}>
           {bribeData?.bribelist?.map(
-            (bribe: BribeOffer, i: number): JSX.Element => (
+            (bribe: BribeOffer, i: number) => (
               <Box
                 key={i}
                 p={5}
@@ -161,7 +164,12 @@ export default function Round() {
                       <HStack marginTop="auto">
                         <Text>Max single reward:</Text>
                         <Text as="b">
-                          {(bribe.usdPerVp * votingPower).toLocaleString(undefined, {
+                          {maxSingleReward(
+                            bribe.rewardUsd,
+                            bribe.votes,
+                            votingPower ?? 0,
+                            ownVotes[bribe.voteindex + 1]
+                          ).toLocaleString(undefined, {
                             style: "currency",
                             currency: "USD",
                           })}

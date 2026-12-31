@@ -1,5 +1,3 @@
-import { TRPCError } from "@trpc/server";
-import { type Session } from "next-auth";
 import { Bribedata, Bribefile, Reward, Tokendata } from "types/bribedata.raw";
 import getBribeData from "utils/api/bribedata.helper";
 import {
@@ -20,7 +18,7 @@ import {
 } from "utils/api/editBribedata";
 import { readOneBribefile } from "utils/database/bribefile.db";
 import { z } from "zod";
-import { router, publicProcedure } from "../trpc";
+import { router, publicProcedure, protectedProcedure } from "../trpc";
 
 // This tRPC endpoint gives back bribedata for one round in 2 possible formats:
 // - list: All values are calculated and ready for display
@@ -56,119 +54,71 @@ export const bribedataRouter = router({
         bribefile: await readOneBribefile(input?.round ?? 0),
       };
     }),
-  addRound: publicProcedure.input(Bribefile).mutation(async ({ input, ctx }) => {
-    const session = ctx as Session;
-    if (!session.user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
-    }
+  addRound: protectedProcedure.input(Bribefile).mutation(async ({ input }) => {
     const result = await addRound(input);
     return result;
   }),
-  editRound: publicProcedure.input(Bribefile).mutation(async ({ input, ctx }) => {
-    const session = ctx as Session;
-    if (!session.user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
-    }
+  editRound: protectedProcedure.input(Bribefile).mutation(async ({ input }) => {
     const result: Bribefile | null = await editRound(input);
     return result;
   }),
-  deleteRound: publicProcedure
+  deleteRound: protectedProcedure
     .input(z.object({ round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: boolean = await deleteRound(input.round);
       return result;
     }),
-  addToken: publicProcedure
+  addToken: protectedProcedure
     .input(z.object({ payload: Tokendata, round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: Tokendata[] | null = await addToken(input.payload, input.round);
       return result;
     }),
-  editToken: publicProcedure
+  editToken: protectedProcedure
     .input(z.object({ payload: Tokendata, round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: Tokendata[] | null = await editToken(input.payload, input.round);
       return result;
     }),
-  deleteToken: publicProcedure
+  deleteToken: protectedProcedure
     .input(z.object({ tokenId: z.number(), round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result = await deleteToken(input.tokenId, input.round);
       return result;
     }),
-  addOffer: publicProcedure
+  addOffer: protectedProcedure
     .input(z.object({ payload: Bribedata, round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: Bribedata[] | null = await addOffer(input.payload, input.round);
       return result;
     }),
-  editOffer: publicProcedure
+  editOffer: protectedProcedure
     .input(z.object({ payload: Bribedata, round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: Bribedata[] | null = await editOffer(input.payload, input.round);
       return result;
     }),
-  deleteOffer: publicProcedure
+  deleteOffer: protectedProcedure
     .input(z.object({ offerId: z.number(), round: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result: boolean = await deleteOffer(input.offerId, input.round);
       return result;
     }),
-  addReward: publicProcedure
+  addReward: protectedProcedure
     .input(z.object({ payload: Reward, round: z.number(), offer: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result = await addReward(input.payload, input.round, input.offer);
       return result;
     }),
-  editReward: publicProcedure
+  editReward: protectedProcedure
     .input(z.object({ payload: Reward, round: z.number(), offer: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result = await editReward(input.payload, input.round, input.offer);
       return result;
     }),
-  deleteReward: publicProcedure
+  deleteReward: protectedProcedure
     .input(z.object({ round: z.number(), offer: z.number(), reward: z.number() }))
-    .mutation(async ({ input, ctx }) => {
-      const session = ctx as Session;
-      if (!session.user) {
-        throw new TRPCError({ code: "UNAUTHORIZED" });
-      }
+    .mutation(async ({ input }) => {
       const result = await deleteReward(input.round, input.offer, input.reward);
       return result;
     }),

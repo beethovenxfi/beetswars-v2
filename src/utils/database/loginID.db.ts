@@ -26,7 +26,7 @@ export async function addLogin(key: string): Promise<boolean> {
     const { value, ok } = await coll.findOneAndReplace(
       { key }, // find
       { key }, // replace with
-      { upsert: true, returnDocument: "after" } // add if not found
+      { upsert: true, includeResultMetadata: true, returnDocument: "after" } // add if not found
     );
     return !!ok && !!value;
   } catch (error) {

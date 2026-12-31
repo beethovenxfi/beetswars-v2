@@ -1,67 +1,34 @@
-import type { UseToastOptions } from "@chakra-ui/react";
-import { useToast } from "@chakra-ui/react";
-import ReliquaryAbi from "utils/abi/Reliquary.json";
-import { useContractWrite, usePrepareContractWrite, useWaitForTransaction } from "wagmi";
-import type { BigNumber } from "ethers";
+import { RELIC_CONTRACT } from "services/reliquary";
+import { reliquaryAbi } from "utils/abi/reliquary";
+import { sonic } from "wagmi/chains";
+import { useSimulateContract } from "wagmi";
+import { useRelicWrite } from "./useRelicWrite";
 
-// const RELIC_CONTRACT = "0x1ed6411670c709f4e163854654bd52c74e66d7ec";
-const RELIC_CONTRACT = "0x973670ce19594f857a7cd85ee834c7a74a941684";
-
-const defaultOptions: Partial<UseToastOptions> = {
-  duration: 5000,
-  isClosable: true,
-  position: "bottom-right",
+const messages = {
+  success: { title: "Shift Successful.", description: "Your amount was shifted successfully" },
+  failure: { title: "Shift Failed.", description: "The shift operation has failed" },
 };
 
-const shiftSuccess = (): UseToastOptions => ({
-  title: "Shift Successful.",
-  description: "Your amount was shifted successfully",
-  status: "success",
-  ...defaultOptions,
-});
+export function useShiftRelic(fromId: string, toId: string, amount: bigint) {
+  const isValid = !!Number(fromId) && !!Number(toId) && amount > 0n;
 
-const shiftFailure = (): UseToastOptions => ({
-  title: "Shift Failed.",
-  description: "The shift operation has failed",
-  status: "error",
-  ...defaultOptions,
-});
-
-export function useShiftRelic(fromId: string, toId: string, amount: BigNumber) {
-  const toast = useToast();
-
-  const isEnabled = !!Number(fromId) && !!Number(toId) && amount.gt(0);
-
-  console.log([Number(fromId), Number(toId)], amount);
-
-  const { config, isError: mayFail } = usePrepareContractWrite({
+  // checks the transaction before the wallet is asked to sign it
+  const { data, isError: mayFail } = useSimulateContract({
     address: RELIC_CONTRACT,
-    abi: ReliquaryAbi,
+    abi: reliquaryAbi,
+    chainId: sonic.id,
     functionName: "shift",
-    args: [Number(fromId), Number(toId), amount],
-    enabled: isEnabled,
+    args: isValid ? [BigInt(fromId), BigInt(toId), amount] : undefined,
+    query: { enabled: isValid },
   });
-
-  const { write, isError, data } = useContractWrite({
-    onError: () => toast(shiftFailure()),
-    ...config,
-  });
-
-  const { isSuccess, isLoading } = useWaitForTransaction({
-    hash: data?.hash,
-    onSuccess: () => toast(shiftSuccess()),
-    onError(e) {
-      console.error(e);
-      toast(shiftFailure());
-    },
-  });
+  const { write, isSuccess, isLoading, isError } = useRelicWrite(messages);
 
   return {
-    shift: write,
+    shift: () => data && write(data.request),
     isShifting: isLoading,
     isSuccess,
     isError,
     mayFail,
-    isEnabled,
+    isEnabled: isValid && !!data,
   };
 }

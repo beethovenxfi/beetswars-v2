@@ -3,15 +3,25 @@ import type { CronLog } from "types/cronLog.raw";
 
 const dbName = process.env.DB_NAME;
 
-export async function readAllCronLogs(): Promise<CronLog[]> {
+export async function readCronLogPage(
+  page: number,
+  pageSize: number,
+  jobName?: string
+): Promise<{ entries: CronLog[]; total: number; jobNames: string[] }> {
   const client = await clientPromise;
   const coll = client.db(dbName).collection<CronLog>("cronLog");
-  const items = await coll
-    .find<CronLog>({}, { projection: { _id: 0 } })
-    .sort({ timestamp: -1 })
-    .toArray();
-  if (!items) return [];
-  return items;
+  const filter = jobName ? { jobName } : {};
+  const [entries, total, jobNames] = await Promise.all([
+    coll
+      .find<CronLog>(filter, { projection: { _id: 0 } })
+      .sort({ timestamp: -1, _id: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .toArray(),
+    coll.countDocuments(filter),
+    coll.distinct("jobName"),
+  ]);
+  return { entries, total, jobNames: jobNames.sort() };
 }
 
 export async function insertCronLog(entry: CronLog): Promise<boolean> {

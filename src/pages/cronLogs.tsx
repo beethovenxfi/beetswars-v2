@@ -12,9 +12,12 @@ import {
   HStack,
   VStack,
   Progress,
+  Button,
+  Select,
 } from "@chakra-ui/react";
 import { trpc } from "utils/trpc";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
 import Router from "next/router";
 import AdminNav from "components/AdminNav";
 
@@ -24,10 +27,22 @@ const CronLogs: NextPage = () => {
     if (!session) Router.push("/admin");
   });
 
-  const cronlogs = trpc.cronlogs.list.useQuery(undefined, { enabled: !!session }).data?.entries;
+  const [page, setPage] = useState(1);
+  const [jobName, setJobName] = useState("");
+  const { data, isError, isFetching } = trpc.cronlogs.list.useQuery(
+    { page, jobName: jobName || undefined },
+    { enabled: !!session, placeholderData: keepPreviousData }
+  );
 
   if (session && status === "authenticated") {
-    if (!cronlogs)
+    if (isError)
+      return (
+        <>
+          <AdminNav />
+          <Text m={6}>Could not load cron logs</Text>
+        </>
+      );
+    if (!data)
       return (
         <>
           <AdminNav />
@@ -38,6 +53,42 @@ const CronLogs: NextPage = () => {
       <VStack maxW={800} mx="auto" align="center" justifyContent="center">
         <AdminNav />
         <Card m={6} p={6}>
+          <HStack justify="space-between" mb={4} spacing={4}>
+            <Select
+              aria-label="Filter by job"
+              size="sm"
+              maxW="220px"
+              value={jobName}
+              onChange={e => {
+                setJobName(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All jobs</option>
+              {data.jobNames.map(name => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+            <Button
+              size="sm"
+              onClick={() => setPage(page - 1)}
+              isDisabled={page <= 1 || isFetching}
+            >
+              Newer
+            </Button>
+            <Text whiteSpace="nowrap">
+              Page {page} of {data.pageCount}
+            </Text>
+            <Button
+              size="sm"
+              onClick={() => setPage(page + 1)}
+              isDisabled={page >= data.pageCount || isFetching}
+            >
+              Older
+            </Button>
+          </HStack>
           <Table variant="striped" colorScheme="teal" size="sm">
             <Thead>
               <Tr>
@@ -47,14 +98,13 @@ const CronLogs: NextPage = () => {
               </Tr>
             </Thead>
             <Tbody>
-              {cronlogs &&
-                cronlogs.map((entry, index) => (
-                  <Tr key={index}>
-                    <Td>{entry.jobName}</Td>
-                    <Td>{entry.dateReadable}</Td>
-                    <Td>{entry.timestamp}</Td>
-                  </Tr>
-                ))}
+              {data.entries.map((entry, index) => (
+                <Tr key={index}>
+                  <Td>{entry.jobName}</Td>
+                  <Td>{entry.dateReadable}</Td>
+                  <Td>{entry.timestamp}</Td>
+                </Tr>
+              ))}
             </Tbody>
           </Table>
         </Card>

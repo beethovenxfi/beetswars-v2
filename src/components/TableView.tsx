@@ -52,7 +52,7 @@ export const OfferTable: React.FC<Props> = ({ data }) => {
           </Thead>
           <Tbody>
             {sortedData.map(
-              (row, i): JSX.Element => (
+              (row, i) => (
                 <Tr key={i}>
                   <Td>
                     <Link href={row.poolurl} isExternal>

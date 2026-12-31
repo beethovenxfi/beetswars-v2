@@ -20,7 +20,6 @@ import { useShiftRelic } from "hooks/useShiftRelic";
 import { useEffect, useState } from "react";
 import type { ReliquaryFarmPosition } from "services/reliquary";
 import { BigNumberInput } from "./BigNumberInput";
-import { BigNumber } from "ethers";
 import { ModalButton } from "components/ModalButton";
 
 interface modalProps {
@@ -34,12 +33,12 @@ export function ShiftTokenModal(props: modalProps) {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [shiftPending, setShiftPending] = useState<boolean>(false);
   const [toId, setToId] = useState<string | undefined>(undefined);
-  const [amount, setAmount] = useState<BigNumber | undefined>(undefined);
+  const [amount, setAmount] = useState<bigint | undefined>(undefined);
 
   const { shift, isError, mayFail, isSuccess, isEnabled } = useShiftRelic(
     relic.relicId,
     toId || "",
-    amount || BigNumber.from("0")
+    amount ?? 0n
   );
 
   const submit = () => {
@@ -100,7 +99,7 @@ export function ShiftTokenModal(props: modalProps) {
                   <BigNumberInput
                     placeholder="0"
                     value={amount}
-                    onChange={value => setAmount(value.bigNumberValue || BigNumber.from(0))}
+                    onChange={value => setAmount(value.bigNumberValue ?? 0n)}
                     max={relic.amount}
                   />
                 </FormControl>

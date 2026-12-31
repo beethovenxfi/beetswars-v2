@@ -105,7 +105,7 @@ export function EditOfferModal(props: modalProps) {
       rewardcap: Number(rewardCap) || undefined,
       payoutthreshold: Number(payoutThreshold) || undefined,
       reward: rewards || [],
-      additionalrewards: [] || undefined,
+      additionalrewards: [],
     };
     onSubmit(payload);
     onClose();

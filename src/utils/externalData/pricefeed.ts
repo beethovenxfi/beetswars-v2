@@ -1,9 +1,13 @@
 import type { Tokendata } from "types/bribedata.raw";
-import { getPoolPriceHist, getPoolPriceLive, getTokenPrice, getTokenPriceLive } from "./beetsBack";
+import { getPoolPriceHist, getPoolPriceLive, getTokenPriceLive } from "./beetsBack";
 import { getCoingeckoCurrentPrice, getCoingeckoPrice } from "./coingecko";
-// import { getRpcPrice } from "./liveRpcQueries"; // not for Sonic
 import { findTokenEntry, updateTokenPriceCache } from "utils/database/tokens.db";
 
+// after vote end the current price is accepted as end price for this many seconds
+const END_PRICE_WINDOW = 30 * 60;
+
+// History (after vote end): lastprice > current price (only within the window) > Coingecko
+// Live (during vote): current price > Coingecko
 export async function getPrice(
   history: boolean,
   token: Tokendata,
@@ -12,13 +16,17 @@ export async function getPrice(
   if (history) {
     if (!timestamp) return 0;
     if (token.lastprice) return token.lastprice;
+    const age = Math.floor(Date.now() / 1000) - timestamp;
+    if (token.tokenaddress && !token.isbpt && age >= 0 && age <= END_PRICE_WINDOW) {
+      const price = await getTokenPriceLive(token.tokenaddress.toLowerCase());
+      if (price) return price;
+    }
     if (token.coingeckoid) {
       const price = await getCoingeckoPrice(token.coingeckoid, timestamp);
       if (price) return price;
     }
     if (token.isbpt && token.tokenaddress)
       return await getPoolPriceHist(timestamp, token.tokenaddress);
-    if (token.tokenaddress) return await getTokenPrice(timestamp, token.tokenaddress);
     return 0;
   }
   if (token.tokenaddress) {

@@ -107,7 +107,6 @@ export const TopRow = () => {
   const dashboardLink = "/round";
   const cardLink = dashboardLink + "/" + requestedRound + "/cards";
   const tableLink = dashboardLink + "/" + requestedRound + "/table";
-  // const wdafLink = "/snapshotTimes"; // not on Sonic
   const bribersdashLink = "/bribersDashboard";
   const chartLink = "/gaugeVoteHistory";
   const relicsLink = "/relicTools";
@@ -135,7 +134,7 @@ export const TopRow = () => {
       bgColor="bg_toprow"
       zIndex="1"
     >
-      <HStack justifyContent="flex-end" flexWrap="wrap">
+      <HStack justifyContent="flex-end" flexWrap="wrap" rowGap={0}>
         <HStack flex="1">
           {session && status === "authenticated" ? (
             <>

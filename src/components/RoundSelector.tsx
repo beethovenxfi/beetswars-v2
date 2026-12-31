@@ -14,7 +14,7 @@ const defaultHandleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
 
 export function RoundSelector({
   handleChange = defaultHandleChange,
-}: RoundSelectorProps): JSX.Element {
+}: RoundSelectorProps) {
   const { requestedRound } = useGlobalContext();
   const { data: roundList, loaded } = useRoundList();
 

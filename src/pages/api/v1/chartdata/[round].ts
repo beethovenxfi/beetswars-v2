@@ -35,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         payload = Chartdata.parse(req.body);
       } catch (error) {
         if (error instanceof ZodError) {
-          return res.status(422).send(error);
+          return res.status(422).json({ issues: error.issues, name: error.name });
         }
         return res.status(400).send(error);
       }

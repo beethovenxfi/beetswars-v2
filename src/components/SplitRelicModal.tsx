@@ -19,9 +19,8 @@ import {
 import { useSplitRelic } from "hooks/useSplitRelic";
 import { useState, useEffect } from "react";
 import type { ReliquaryFarmPosition } from "services/reliquary";
-import { useAccount } from "wagmi";
+import { useConnection } from "wagmi";
 import { BigNumberInput } from "./BigNumberInput";
-import { BigNumber } from "ethers";
 import type { EthAddressType } from "types/ethAdress.raw";
 import { ModalButton } from "components/ModalButton";
 
@@ -31,19 +30,19 @@ interface modalProps {
 }
 
 export function SplitTokenModal(props: modalProps) {
-  const account = useAccount();
+  const account = useConnection();
   const { relic, refresh } = props;
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [changeAddressEnabled, setChangeAddressEnabled] = useState<boolean>(false);
   const [splitPending, setSplitPending] = useState<boolean>(false);
   const [toAddress, setToAddress] = useState<EthAddressType | undefined>(account.address);
-  const [amount, setAmount] = useState<BigNumber | undefined>(undefined);
+  const [amount, setAmount] = useState<bigint | undefined>(undefined);
 
   const { split, isError, mayFail, isSuccess, isEnabled } = useSplitRelic(
     (changeAddressEnabled ? toAddress : account.address) || "",
     relic.relicId,
-    amount || BigNumber.from("0")
+    amount ?? 0n
   );
 
   const submit = () => {
@@ -97,7 +96,7 @@ export function SplitTokenModal(props: modalProps) {
                   <BigNumberInput
                     placeholder="0"
                     value={amount}
-                    onChange={value => setAmount(value.bigNumberValue || BigNumber.from(0))}
+                    onChange={value => setAmount(value.bigNumberValue ?? 0n)}
                     max={relic.amount}
                   />
                 </FormControl>

@@ -27,7 +27,7 @@ export async function calculateSingleOffer(
       rewardAmount: 0,
       percent: 0,
       votes: 0,
-      usdPerVp: 0,
+      rewardUsd: 0,
       label: "can't get Data for pool",
       underminimum: false,
       hadExternalBribe,
@@ -45,7 +45,7 @@ export async function calculateSingleOffer(
       rewardAmount: 0,
       percent,
       votes: Math.round(votes),
-      usdPerVp: 0,
+      rewardUsd: 0,
       label: "under minimum",
       underminimum: true,
       hadExternalBribe,
@@ -108,7 +108,7 @@ export async function calculateSingleOffer(
   //check rewardcap
   if (bribe.rewardcap && rewardAmount > bribe.rewardcap) rewardAmount = bribe.rewardcap;
 
-  // usdPerVp, UsdPer1000Vp
+  // usdPer1000Vp
   const usdPerVp = Number((rewardAmount / votes).toFixed(7));
   const usdPer1000Vp = Number((usdPerVp * 1000).toFixed(7));
 
@@ -117,7 +117,7 @@ export async function calculateSingleOffer(
     rewardAmount: Math.round(rewardAmount),
     percent: Number(percent.toFixed(2)),
     votes: Math.round(votes),
-    usdPerVp,
+    rewardUsd: rewardAmount,
     label,
     underminimum: false,
     hadExternalBribe,

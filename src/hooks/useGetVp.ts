@@ -1,12 +1,11 @@
-import snapshotJS from "@snapshot-labs/snapshot.js";
 import { useQuery } from "@tanstack/react-query";
-import { useAccount } from "wagmi";
+import { useConnection } from "wagmi";
 import { trpc } from "utils/trpc";
 import { useGlobalContext } from "contexts/GlobalContext";
-import type { Strategy } from "@snapshot-labs/snapshot.js/dist/voting/types";
+import type { SpaceStrategy } from "types/snapshot.raw";
 
 const votingActive = false;
-let strategies: Strategy[];
+let strategies: SpaceStrategy[];
 
 export const useGetVp = () => {
   const { requestedRound } = useGlobalContext();
@@ -21,8 +20,8 @@ export const useGetVp = () => {
   ).data?.bribefile;
   const snapshot = bribeData?.header.snapshotBlock;
   const st = bribeData?.strategies;
-  strategies = st as unknown as Strategy[];
-  const account = useAccount();
+  strategies = st as unknown as SpaceStrategy[];
+  const account = useConnection();
   const { data: vp } = useQqueryVp(snapshot, account.address);
 
   return { data: vp, connected: account.isConnected };
@@ -35,29 +34,35 @@ const useQqueryVp = (snapshot: number | undefined, address: string | undefined) 
     refetchInterval: 0,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
-    cacheTime: Infinity,
+    gcTime: Infinity,
     staleTime: Infinity,
   });
+
+// Snapshot score API, same request as snapshot.js utils.getVp (replaced 2026-12)
+const scoreApiUrl = "https://score.snapshot.org";
 
 async function getVotingPower(snapshot: number | undefined, address: string | undefined) {
   // const network = "250";
   const network = "146";
   const space = "beets.eth";
   const delegation = false;
-  //  const strategies = [];
 
   if (address && snapshot) {
     try {
-      const votingPower = await snapshotJS.utils.getVp(
-        address,
-        network,
-        strategies,
-        snapshot,
-        space,
-        delegation
-      );
-      console.log(votingPower);
-      return votingPower.vp;
+      const res = await fetch(scoreApiUrl, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          method: "get_vp",
+          params: { address, network, strategies, snapshot, space, delegation },
+          id: null,
+        }),
+      });
+      const json = (await res.json()) as { result?: { vp: number }; error?: unknown };
+      if (json.error || !json.result) return 0;
+      console.log(json.result);
+      return json.result.vp;
     } catch (error) {
       return 0;
     }
